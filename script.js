@@ -1,3 +1,6 @@
+// Translation helper, replaced by i18n.js
+function t(text){ return window.translate ? window.translate(text) : text; }
+
 // Mobile menu
 var nav = document.getElementById("nav");
 var menuButton = document.getElementById("menu-button");
@@ -39,23 +42,23 @@ if (contactForm) contactForm.addEventListener("submit", async function(e){
 
     var token = window.hcaptcha ? hcaptcha.getResponse() : "";
     if (!token){
-        result.textContent = "\u2757 Please complete the CAPTCHA.";
+        result.textContent = t("\u2757 Please complete the CAPTCHA.");
         return;
     }
 
     var data = new FormData(form);
     data.set("h-captcha-response", token);
     button.disabled = true;
-    result.textContent = "Sending...";
+    result.textContent = t("Sending...");
 
     try {
         var response = await fetch("https://formsubmit.co/ajax/julian0877@hotmail.com", {method: "POST", body: data});
         if (!response.ok) throw new Error(response.status);
-        result.textContent = "\u2705 Your message has been sent!";
+        result.textContent = t("\u2705 Your message has been sent!");
         form.reset();
         form.style.display = "none";
     } catch (error) {
-        result.textContent = "\u274C Error sending message. Try again later.";
+        result.textContent = t("\u274C Error sending message. Try again later.");
         hcaptcha.reset();
     } finally {
         button.disabled = false;
@@ -112,4 +115,61 @@ if (contactForm) contactForm.addEventListener("submit", async function(e){
     });
 
     render();
+})();
+
+// Lightbox for the Pausi screenshots
+(function(){
+    var shots = document.querySelectorAll(".featured-media a");
+    if (!shots.length || !window.HTMLDialogElement) return;
+
+    var box = document.createElement("dialog");
+    box.className = "lightbox";
+    box.setAttribute("aria-label", "Pausi screenshots");
+    box.innerHTML = '<button type="button" class="lb-close" aria-label="Close">&times;</button>' +
+        '<button type="button" class="lb-prev" aria-label="Previous image">&#8249;</button>' +
+        '<figure><img alt=""><figcaption></figcaption></figure>' +
+        '<button type="button" class="lb-next" aria-label="Next image">&#8250;</button>';
+    document.body.appendChild(box);
+
+    var image = box.querySelector("img");
+    var caption = box.querySelector("figcaption");
+    var current = 0;
+
+    function show(i){
+        current = (i + shots.length) % shots.length;
+        var thumb = shots[current].querySelector("img");
+        image.src = shots[current].href;
+        image.alt = thumb.alt;
+        caption.textContent = thumb.alt + " (" + (current + 1) + " / " + shots.length + ")";
+    }
+
+    shots.forEach(function(shot, i){
+        shot.addEventListener("click", function(e){
+            e.preventDefault();
+            show(i);
+            box.showModal();
+        });
+    });
+
+    box.querySelector(".lb-close").addEventListener("click", function(){ box.close(); });
+    box.querySelector(".lb-prev").addEventListener("click", function(){ show(current - 1); });
+    box.querySelector(".lb-next").addEventListener("click", function(){ show(current + 1); });
+
+    // A click outside the image and the buttons closes the lightbox
+    box.addEventListener("click", function(e){
+        if (e.target === box || e.target.tagName === "FIGURE") box.close();
+    });
+    box.addEventListener("keydown", function(e){
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+    });
+
+    var startX = null;
+    box.addEventListener("touchstart", function(e){ startX = e.touches[0].clientX; }, {passive: true});
+    box.addEventListener("touchend", function(e){
+        if (startX === null) return;
+        var diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 40) show(current + (diff > 0 ? -1 : 1));
+        startX = null;
+    });
 })();

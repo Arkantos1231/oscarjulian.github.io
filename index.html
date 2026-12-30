@@ -27,7 +27,12 @@
                     <li><a href="#contacto">Contact</a></li>
                 </ul>
             </nav>
-            <a class="social" href="https://www.linkedin.com/in/julian-obando-478a92229/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="images/icon_linkedin.png" alt=""></a>
+            <div class="header-tools">
+                <div class="langs" role="group" aria-label="Language">
+                    <button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="pt">PT</button>
+                </div>
+                <a class="social" href="https://www.linkedin.com/in/julian-obando-478a92229/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="images/icon_linkedin.png" alt=""></a>
+            </div>
         </div>
     </header>
 
@@ -50,6 +55,11 @@
             <h2>Hi, I'm <span>Oscar Julian Obando</span></h2>
             <p>I am a senior DevOps and web developer. I have over 5 years of experience building websites and apps, and running the servers behind them.</p>
             <p>I can take a project from the first screen to a running server: build it, deploy it and keep it fast and stable. I communicate clearly in English and Spanish.</p>
+            <div class="about-actions">
+                <a class="button solid" href="https://www.upwork.com/freelancers/~0154b15b9c80b5abdb" target="_blank" rel="noopener">Upwork</a>
+                <a class="button" href="https://www.linkedin.com/in/julian-obando-478a92229/" target="_blank" rel="noopener">LinkedIn</a>
+                <a class="button" href="#contacto">Contact me</a>
+            </div>
         </div>
     </section>
 
@@ -72,6 +82,7 @@
                 <p>An active-breaks app for office and remote workers, with guided exercises, minigames, rewards and tools for companies.</p>
                 <p>It is our own product. I lead its design, development and infrastructure, working with a partner.</p>
                 <ul class="tags"><li>Flutter (Android)</li><li>Rust desktop app</li><li>Tauri</li><li>Leptos</li><li>SQL</li><li>Firebase</li><li>VPS</li></ul>
+                <p class="featured-link"><a class="button solid" href="https://pausiapp.com" target="_blank" rel="noopener">Visit pausiapp.com</a></p>
             </div>
         </article>
         <div class="carousel" aria-roledescription="carousel" aria-label="Projects">
@@ -240,7 +251,13 @@
         <a class="social" href="https://www.linkedin.com/in/julian-obando-478a92229/" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="images/icon_linkedin.png" alt=""></a>
     </footer>
 
+    <a class="chat-bubble" href="https://wa.me/573228928385" target="_blank" rel="noopener" aria-label="Chat with me on WhatsApp" title="Chat with me on WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+        <span>WhatsApp</span>
+    </a>
+
     <script src="https://hcaptcha.com/1/api.js" async defer></script>
     <script src="script.js"></script>
+    <script src="i18n.js"></script>
 </body>
 </html>
