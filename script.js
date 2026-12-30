@@ -1,74 +1,115 @@
-// function that applies the 'selected' style to the pressed button
-function seleccionar(link){
-    var opciones = document.querySelectorAll('#links a');
-    opciones[0].className = "";
-    opciones[1].className = "";
-    opciones[2].className = "";
-    opciones[3].className = "";
-    opciones[4].className = "";
-    link.className = "seleccionado";
+// Mobile menu
+var nav = document.getElementById("nav");
+var menuButton = document.getElementById("menu-button");
 
-    //We make the responsive menu disapear once an option was selected
-    var x = document.getElementById("nav");
-    x.className = "";
+function setMenu(open){
+    nav.classList.toggle("open", open);
+    menuButton.setAttribute("aria-expanded", open);
 }
 
-// Responsive menu function
+menuButton.addEventListener("click", function(){ setMenu(!nav.classList.contains("open")); });
+nav.addEventListener("click", function(e){ if (e.target.tagName === "A") setMenu(false); });
 
-function responsiveMenu(){
-    var x = document.getElementById("nav");
-    if (x.className ==="") {
-        x.className = "responsive"
-    } else {
-        x.className = "";
-    }
+// Highlight the section on screen in the menu (home page only)
+var links = document.querySelectorAll('#nav a[href^="#"]');
+
+function markSection(){
+    var active = links[0];
+    links.forEach(function(link){
+        if (document.querySelector(link.getAttribute("href")).getBoundingClientRect().top <= window.innerHeight / 3) active = link;
+    });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) active = links[links.length - 1];
+    links.forEach(function(link){ link.classList.toggle("active", link === active); });
 }
 
-
-//we detect th scolling to apply the animation of the skillbars
-window.onscroll = function(){
-    efectoHabilidades()
-};
-
-//Function that applies aniumation to skillbars
-
-function efectoHabilidades(){
-    var skills = document.getElementById("skills");
-    var distancia_skills = window.innerHeight - skills.getBoundingClientRect().top;
-    if(distancia_skills >=300){
-        document.getElementById("html").classList.add("barra-progreso1");
-        document.getElementById("js").classList.add("barra-progreso2");
-        document.getElementById("bd").classList.add("barra-progreso3");
-        document.getElementById("ps").classList.add("barra-progreso4");
-    }
+if (links.length){
+    window.addEventListener("scroll", markSection, {passive: true});
+    markSection();
 }
 
+document.getElementById("year").textContent = new Date().getFullYear();
 
-document.getElementById("contact-form").addEventListener("submit", async function(e) {
+// Contact form
+var contactForm = document.getElementById("contact-form");
+if (contactForm) contactForm.addEventListener("submit", async function(e){
     e.preventDefault();
+    var form = this;
+    var result = document.getElementById("form-result");
+    var button = form.querySelector("button[type=submit]");
 
-    // Validar captcha
-    const captchaToken = hcaptcha.getResponse();
-    if (!captchaToken) {
-        document.querySelector("#form-result").innerHTML = "❗ Please complete the CAPTCHA.";
+    var token = window.hcaptcha ? hcaptcha.getResponse() : "";
+    if (!token){
+        result.textContent = "\u2757 Please complete the CAPTCHA.";
         return;
     }
 
-    const form = this;
-    const formData = new FormData(form);
-    formData.append("h-captcha-response", captchaToken);
+    var data = new FormData(form);
+    data.set("h-captcha-response", token);
+    button.disabled = true;
+    result.textContent = "Sending...";
 
-    const response = await fetch("https://formsubmit.co/ajax/julian0877@hotmail.com", {
-        method: "POST",
-        body: formData
-    });
-
-    if (response.ok) {
-        document.querySelector("#form-result").innerHTML = "✅ Your message has been sent!";
+    try {
+        var response = await fetch("https://formsubmit.co/ajax/julian0877@hotmail.com", {method: "POST", body: data});
+        if (!response.ok) throw new Error(response.status);
+        result.textContent = "\u2705 Your message has been sent!";
         form.reset();
+        form.style.display = "none";
+    } catch (error) {
+        result.textContent = "\u274C Error sending message. Try again later.";
         hcaptcha.reset();
-        document.querySelector("#contact-form").style.display = "none";
-    } else {
-        document.querySelector("#form-result").innerHTML = "❌ Error sending message. Try again later.";
+    } finally {
+        button.disabled = false;
     }
 });
+
+// Projects carousel
+(function(){
+    var carousel = document.querySelector(".carousel");
+    if (!carousel) return;
+    var slides = carousel.querySelectorAll(".slide");
+    var count = document.querySelector(".carousel-count");
+    var total = slides.length;
+    var current = 0;
+
+    function render(){
+        slides.forEach(function(slide, i){
+            var pos = (i - current + total) % total;
+            if (pos > total / 2) pos -= total;
+            if (Math.abs(pos) <= 2) slide.setAttribute("data-pos", pos);
+            else slide.removeAttribute("data-pos");
+            slide.tabIndex = pos === 0 ? 0 : -1;
+        });
+        count.textContent = (current + 1) + " / " + total;
+    }
+
+    function move(step){
+        current = (current + step + total) % total;
+        render();
+    }
+
+    carousel.querySelector(".prev").addEventListener("click", function(){ move(-1); });
+    carousel.querySelector(".next").addEventListener("click", function(){ move(1); });
+
+    // A side slide comes to the front first; the front one opens the site
+    slides.forEach(function(slide, i){
+        slide.addEventListener("click", function(e){
+            if (i !== current){ e.preventDefault(); current = i; render(); }
+        });
+    });
+
+    carousel.addEventListener("keydown", function(e){
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "ArrowRight") move(1);
+    });
+
+    var startX = null;
+    carousel.addEventListener("touchstart", function(e){ startX = e.touches[0].clientX; }, {passive: true});
+    carousel.addEventListener("touchend", function(e){
+        if (startX === null) return;
+        var diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 40) move(diff > 0 ? -1 : 1);
+        startX = null;
+    });
+
+    render();
+})();
